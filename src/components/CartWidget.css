@@ -1,0 +1,15 @@
+.cart-widget {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  cursor: pointer;
+}
+
+.cart-widget img {
+  height: 24px;
+  width: 24px;
+}
+
+.cart-widget span {
+  font-weight: bold;
+}
