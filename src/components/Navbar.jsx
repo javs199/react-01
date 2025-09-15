@@ -1,31 +1,54 @@
-import React from 'react';
-import './Navbar.css';
+import Container from 'react-bootstrap/Container'
+import Nav from 'react-bootstrap/Nav'
+import Navbar from 'react-bootstrap/Navbar'
+import NavDropdown from 'react-bootstrap/NavDropdown'
+import { NavLink } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { getCategories } from '../lib/api'
+import CartWidget from './CartWidget'
 
-function CartWidget() {
+function NavBar() {
+  const [cats, setCats] = useState([])
+
+  useEffect(() => {
+    let cancel = false
+    getCategories().then((res) => { if (!cancel) setCats(res) })
+    return () => { cancel = true }
+  }, [])
+
+  // Orden alfabético por nombre
+  const sortedCats = useMemo(
+    () => [...cats].sort((a, b) => a.name.localeCompare(b.name)),
+    [cats]
+  )
+
   return (
-    <div className="CartWidget">
-      <span className="cart-bubble">3</span>
-      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" className="bi bi-cart" viewBox="0 0 16 16">
-        <path d="M0 1.5A.5.5 0 0 1 .5 1h1a.5.5 0 0 1 .485.379L2.89 6H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 15H4a.5.5 0 0 1-.491-.408L1.01 2H.5a.5.5 0 0 1-.5-.5zm3.14 5l1.25 6.5h7.22l1.25-6.5H3.14z"/>
-      </svg>
-    </div>
-  );
+    <Navbar expand="lg" fixed="top" bg="white" className="border-bottom shadow-sm">
+      <Container>
+        <Navbar.Brand as={NavLink} to="/">Tienda de entrega XD</Navbar.Brand>
+        <Navbar.Toggle aria-controls="basic-navbar-nav" />
+        <Navbar.Collapse id="basic-navbar-nav">
+          <Nav className="me-auto">
+            <Nav.Link as={NavLink} end to="/">Todo</Nav.Link>
+
+            <NavDropdown title="Categorías" id="categories-dropdown">
+              {sortedCats.map(c => (
+                <NavDropdown.Item
+                  key={c.slug}
+                  as={NavLink}
+                  to={`/category/${c.slug}`}
+                >
+                  {c.name}
+                </NavDropdown.Item>
+              ))}
+            </NavDropdown>
+          </Nav>
+
+          <CartWidget />
+        </Navbar.Collapse>
+      </Container>
+    </Navbar>
+  )
 }
 
-function Navbar() {
-  return (
-    <nav className='navbar'>
-      <div className="brandname">
-        <h2>Mi landing page XD</h2>
-      </div>
-      <div className="categorias">
-        <a href="#">Niño</a>
-        <a href="#">Mujer</a>
-        <a href="#">Hombre</a>
-      </div>
-      <CartWidget />
-    </nav>
-  );
-}
-
-export default Navbar;
+export default NavBar
