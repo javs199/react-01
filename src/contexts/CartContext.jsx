@@ -1,103 +1,102 @@
-import { createContext, useContext, useReducer } from 'react'
 
-const CartContext = createContext()
+// src/contexts/CartContext.jsx
+import { createContext, useContext, useReducer, useMemo } from "react";
 
-// Reducer para manejar el estado del carrito
-const cartReducer = (state, action) => {
+const CartContext = createContext();
+
+const initialState = { items: [] }; // cada item: { id, title, price, quantity, stock?, thumbnail? }
+
+function cartReducer(state, action) {
   switch (action.type) {
-    case 'ADD_TO_CART':
-      const existingItem = state.items.find(item => item.id === action.payload.id)
-      if (existingItem) {
+    case "ADD_TO_CART": {
+      const { id, stock = Infinity, qty = 1 } = action.payload;
+      const existing = state.items.find((i) => i.id === id);
+      if (existing) {
+        const newQty = Math.min(existing.quantity + qty, stock);
         return {
           ...state,
-          items: state.items.map(item =>
-            item.id === action.payload.id
-              ? { ...item, quantity: item.quantity + 1 }
-              : item
-          )
-        }
-      } else {
-        return {
-          ...state,
-          items: [...state.items, { ...action.payload, quantity: 1 }]
-        }
+          items: state.items.map((i) =>
+            i.id === id ? { ...i, quantity: newQty } : i
+          ),
+        };
       }
-    
-    case 'REMOVE_FROM_CART':
       return {
         ...state,
-        items: state.items.filter(item => item.id !== action.payload)
+        items: [
+          ...state.items,
+          { ...action.payload, quantity: Math.min(qty, stock) },
+        ],
+      };
+    }
+    case "REMOVE_FROM_CART": {
+      const id = action.payload;
+      return { ...state, items: state.items.filter((i) => i.id !== id) };
+    }
+    case "UPDATE_QUANTITY": {
+      const { id, quantity } = action.payload;
+      if (quantity <= 0) {
+        return { ...state, items: state.items.filter((i) => i.id !== id) };
       }
-    
-    case 'UPDATE_QUANTITY':
       return {
         ...state,
-        items: state.items.map(item =>
-          item.id === action.payload.id
-            ? { ...item, quantity: action.payload.quantity }
-            : item
-        )
-      }
-    
-    case 'CLEAR_CART':
-      return {
-        ...state,
-        items: []
-      }
-    
+        items: state.items.map((i) =>
+          i.id === id ? { ...i, quantity } : i
+        ),
+      };
+    }
+    case "CLEAR_CART":
+      return initialState;
+
     default:
-      return state
+      return state;
   }
 }
 
-// Provider del contexto
-export const CartProvider = ({ children }) => {
-  const [cart, dispatch] = useReducer(cartReducer, { items: [] })
+export function CartProvider({ children }) {
+  const [cart, dispatch] = useReducer(cartReducer, initialState);
 
-  const addToCart = (product) => {
-    dispatch({ type: 'ADD_TO_CART', payload: product })
-  }
+  // actions
+  const addToCart = (product, qty = 1) =>
+    dispatch({ type: "ADD_TO_CART", payload: { ...product, qty } });
 
-  const removeFromCart = (productId) => {
-    dispatch({ type: 'REMOVE_FROM_CART', payload: productId })
-  }
+  const removeFromCart = (productId) =>
+    dispatch({ type: "REMOVE_FROM_CART", payload: productId });
 
-  const updateQuantity = (productId, quantity) => {
-    dispatch({ type: 'UPDATE_QUANTITY', payload: { id: productId, quantity } })
-  }
+  const updateQuantity = (productId, quantity) =>
+    dispatch({ type: "UPDATE_QUANTITY", payload: { id: productId, quantity } });
 
-  const clearCart = () => {
-    dispatch({ type: 'CLEAR_CART' })
-  }
+  const clearCart = () => dispatch({ type: "CLEAR_CART" });
 
-  const getTotalItems = () => {
-    return cart.items.reduce((total, item) => total + item.quantity, 0)
-  }
+  // selectors
+  const getTotalItems = useMemo(
+    () => () => cart.items.reduce((acc, i) => acc + i.quantity, 0),
+    [cart.items]
+  );
 
-  const getTotalPrice = () => {
-    return cart.items.reduce((total, item) => total + (item.price * item.quantity), 0)
-  }
+  const getTotalPrice = useMemo(
+    () => () => cart.items.reduce((acc, i) => acc + i.quantity * (Number(i.price) || 0), 0),
+    [cart.items]
+  );
 
-  return (
-    <CartContext.Provider value={{
+  const value = useMemo(
+    () => ({
       cart,
       addToCart,
       removeFromCart,
       updateQuantity,
       clearCart,
       getTotalItems,
-      getTotalPrice
-    }}>
-      {children}
-    </CartContext.Provider>
-  )
+      getTotalPrice,
+    }),
+    [cart, getTotalItems, getTotalPrice]
+  );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
-// Hook para usar el contexto
+// Hook que estaban importando en CartModal/CartWidget
 export const useCart = () => {
-  const context = useContext(CartContext)
-  if (!context) {
-    throw new Error('useCart debe ser usado dentro de CartProvider')
-  }
-  return context
-} 
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error("useCart debe usarse dentro de <CartProvider>");
+  return ctx;
+};

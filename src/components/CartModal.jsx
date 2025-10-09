@@ -1,17 +1,28 @@
-import { Modal, Button, ListGroup, Badge, Row, Col, Image } from 'react-bootstrap'
-import { useCart } from '../contexts/CartContext'
+import {
+  Modal,
+  Button,
+  ListGroup,
+  Badge,
+  Image,
+} from "react-bootstrap";
+import { Link } from "react-router-dom";
+import { useCart } from "../contexts/CartContext";
 
 function CartModal({ show, onHide }) {
-  const { cart, removeFromCart, updateQuantity, clearCart, getTotalPrice } = useCart()
-  const currency = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC' })
+  const { cart, removeFromCart, updateQuantity, clearCart, getTotalPrice } =
+    useCart();
+  const currency = new Intl.NumberFormat("es-CR", {
+    style: "currency",
+    currency: "CRC",
+  });
 
   const handleQuantityChange = (productId, newQuantity) => {
     if (newQuantity <= 0) {
-      removeFromCart(productId)
+      removeFromCart(productId);
     } else {
-      updateQuantity(productId, newQuantity)
+      updateQuantity(productId, newQuantity);
     }
-  }
+  };
 
   return (
     <Modal show={show} onHide={onHide} size="lg" centered>
@@ -21,6 +32,7 @@ function CartModal({ show, onHide }) {
           Carrito de Compras
         </Modal.Title>
       </Modal.Header>
+
       <Modal.Body>
         {cart.items.length === 0 ? (
           <div className="text-center py-5">
@@ -32,18 +44,28 @@ function CartModal({ show, onHide }) {
             <ListGroup variant="flush">
               {cart.items.map((item) => (
                 <ListGroup.Item key={item.id} className="d-flex align-items-center">
-                  <Image 
-                    src={item.thumbnail} 
-                    alt={item.title}
-                    style={{ width: '60px', height: '60px', objectFit: 'cover' }}
+                  <Image
+                    src={
+                      item.image ??
+                      item.imageUrl ??
+                      item.img ??
+                      item.thumbnail ??
+                      "https://via.placeholder.com/120x120?text=Sin+img"
+                    }
+                    alt={item.name ?? item.title ?? "Producto"}
+                    style={{ width: "60px", height: "60px", objectFit: "cover" }}
                     rounded
                     className="me-3"
                   />
                   <div className="flex-grow-1">
-                    <h6 className="mb-1">{item.title}</h6>
-                    <small className="text-muted">{item.category}</small>
+                    <h6 className="mb-1">{item.name ?? item.title ?? "Producto"}</h6>
+                    <small className="text-muted">
+                      {item.category ?? item.categoria ?? item.type ?? "—"}
+                    </small>
                     <div className="d-flex align-items-center mt-2">
-                      <span className="fw-bold text-primary">{currency.format(item.price)}</span>
+                      <span className="fw-bold text-primary">
+                        {currency.format(Number(item.price) || 0)}
+                      </span>
                     </div>
                   </div>
                   <div className="d-flex align-items-center">
@@ -79,6 +101,7 @@ function CartModal({ show, onHide }) {
           </>
         )}
       </Modal.Body>
+
       {cart.items.length > 0 && (
         <Modal.Footer className="d-flex justify-content-between align-items-center">
           <div>
@@ -89,9 +112,20 @@ function CartModal({ show, onHide }) {
           </div>
           <div className="text-end">
             <h5 className="mb-0">
-              Total: <span className="text-primary">{currency.format(getTotalPrice())}</span>
+              Total:{" "}
+              <span className="text-primary">
+                {currency.format(getTotalPrice())}
+              </span>
             </h5>
-            <Button variant="success" size="lg" className="mt-2">
+            {/* Cambio: navegar al checkout */}
+            <Button
+              as={Link}
+              to="/checkout"
+              variant="success"
+              size="lg"
+              className="mt-2"
+              onClick={onHide}
+            >
               <i className="bi bi-credit-card me-2"></i>
               Proceder al Pago
             </Button>
@@ -99,7 +133,7 @@ function CartModal({ show, onHide }) {
         </Modal.Footer>
       )}
     </Modal>
-  )
+  );
 }
 
-export default CartModal 
+export default CartModal;

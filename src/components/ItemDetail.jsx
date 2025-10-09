@@ -1,43 +1,77 @@
-import ItemCount from './ItemCount'
-import { Badge } from 'react-bootstrap'
+// src/components/ItemDetail.jsx
+import { useState } from "react";
+import { Card, Button, Badge } from "react-bootstrap";
+import ItemCount from "./ItemCount.jsx";
+import { useCart } from "../contexts/CartContext";
 
 export default function ItemDetail({ item }) {
-  const currency = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC' })
+  const { addToCart } = useCart();
+  const [added, setAdded] = useState(false);
+
+  const handleAdd = (qty) => {
+    addToCart(item, qty);
+    setAdded(true);
+  };
+
+  // Normalizamos campos (igual que en ItemList)
+  const name =
+    item.name ?? item.title ?? item.Nombre ?? item.producto ?? "Producto";
+
+  const image =
+    item.image ??
+    item.imageUrl ??
+    item.img ??
+    item.thumbnail ??
+    item.picture ??
+    item.foto ??
+    "https://via.placeholder.com/600x400?text=Sin+imagen";
+
+  const category =
+    item.category ??
+    item.categoria ??
+    item.Category ??
+    item.Categoria ??
+    "—";
+
+  const price = Number(item.price ?? item.precio ?? 0);
+  const desc =
+    item.description ?? item.desc ?? item.detalle ?? item.details ?? "";
 
   return (
-    <div className="main container">
-      <div className="row g-4 align-items-start">
-        <div className="col-12 col-md-6">
-          <img
-            src={item.images?.[0] || item.thumbnail}
-            alt={item.title}
-            className="img-fluid rounded border"
-            style={{ objectFit: 'cover', width: '100%', maxHeight: 420 }}
-          />
-        </div>
-
-        <div className="col-12 col-md-6">
-          <div className="d-flex align-items-center gap-2 mb-1">
-            <h1 className="h4 mb-0">{item.title}</h1>
-            <Badge bg="secondary" className="badge-cat">{item.category}</Badge>
+    <div className="container py-5" style={{ maxWidth: "900px" }}>
+      <Card className="shadow-sm p-4">
+        <div className="row g-4 align-items-center">
+          {/* Imagen del producto */}
+          <div className="col-md-6 text-center">
+            <img
+              src={image}
+              alt={name}
+              className="img-fluid rounded"
+              style={{ maxHeight: "320px", objectFit: "contain" }}
+            />
           </div>
-          <p className="text-muted small mb-2">ID: {item.id}</p>
 
-          <p className="mb-3" style={{ lineHeight: 1.6 }}>
-            {item.description}
-          </p>
+          {/* Detalle de producto */}
+          <div className="col-md-6">
+            <h2>{name}</h2>
+            <Badge bg="secondary" className="mb-2">
+              {category}
+            </Badge>
+            <p className="text-muted">{desc}</p>
+            <h4 className="text-success mb-3">
+              ₡{price.toLocaleString("es-CR")}
+            </h4>
 
-          <h3 className="price mt-2 mb-3">{currency.format(item.price)}</h3>
-
-          <ItemCount
-            initial={1}
-            stock={item.stock ?? 10}
-            onAdd={(qty) =>
-              alert(`Agregado ${qty} unidad(es) de "${item.title}" al carrito (placeholder)`)
-            }
-          />
+            {!added ? (
+              <ItemCount stock={item.stock ?? 10} onAdd={handleAdd} />
+            ) : (
+              <Button variant="outline-primary" href="/cart">
+                Ir al carrito 🛒
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+      </Card>
     </div>
-  )
+  );
 }
