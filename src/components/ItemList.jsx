@@ -75,21 +75,12 @@ export default function ItemList({ items, texto, loading, error }) {
   }
 
   return (
-    <div
-      className="py-4"
-      style={{
-        marginTop: '96px',
-        maxWidth: 'var(--container)',
-        margin: '96px auto 56px',
-        padding: '0 16px',
-      }}
-    >
+    <div className="home-container">
       {texto && <h2 className="mb-4 text-center">{texto}</h2>}
 
       {items.length ? (
-        <div className="d-flex flex-wrap justify-content-center gap-3" style={{ maxWidth: '100%' }}>
+        <div className="home-products">
           {items.map((p) => {
-            // ---- normalización por tarjeta ----
             const name = String(
               pickSmart(p, 'name', 'title', 'Nombre', 'producto', 'productName') ?? 'Producto'
             ).trim()
