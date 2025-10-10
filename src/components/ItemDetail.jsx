@@ -1,6 +1,7 @@
 // src/components/ItemDetail.jsx
 import { useState } from "react";
 import { Card, Button, Badge } from "react-bootstrap";
+import { Link } from "react-router-dom";
 import ItemCount from "./ItemCount.jsx";
 import { useCart } from "../contexts/CartContext";
 
@@ -65,7 +66,7 @@ export default function ItemDetail({ item }) {
             {!added ? (
               <ItemCount stock={item.stock ?? 10} onAdd={handleAdd} />
             ) : (
-              <Button variant="outline-primary" href="/cart">
+              <Button as={Link} to="/cart" variant="outline-primary">
                 Ir al carrito 🛒
               </Button>
             )}

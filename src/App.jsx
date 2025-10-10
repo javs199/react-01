@@ -11,6 +11,7 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 
 // PÁGINA: Checkout
 import Checkout from './pages/Checkout.jsx'
+import Cart from './pages/Cart.jsx'
 
 function App() {
   return (
@@ -25,8 +26,8 @@ function App() {
             />
             <Route path="/category/:categoryId" element={<ItemListContainer />} />
             <Route path="/item/:id" element={<ItemDetailContainer />} />
-            {/* NUEVA RUTA */}
             <Route path="/checkout" element={<Checkout />} />
+            <Route path="/cart" element={<Cart />} />
             <Route
               path="*"
               element={
